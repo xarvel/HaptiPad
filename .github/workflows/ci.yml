@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: HaptiPad for Mac (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: mac/go.mod
+          cache-dependency-path: mac/go.sum
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: vet (Linux and macOS)
+        run: |
+          go vet ./...
+          GOOS=darwin GOARCH=arm64 go vet ./...
+          GOOS=darwin GOARCH=amd64 go vet .
+      - name: the macOS tests compile
+        run: |
+          GOOS=darwin GOARCH=arm64 go test -c -o /dev/null .
+          GOOS=darwin GOARCH=amd64 go test -c -o /dev/null .
+      - name: XInput harness for the end-to-end tests
+        run: make -C ../wine harness
+      - name: test
+        run: go test -count=1 ./...
+      - name: third-party licenses are up to date
+        run: sh package/third-party-licenses.sh && git diff --exit-code package/THIRD_PARTY_LICENSES.txt
+      - name: the app bundle builds
+        run: sh package/build.sh
+
+  dll:
+    name: XInput DLL (mingw-w64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: mingw-w64
+        run: sudo apt-get update >/dev/null && sudo apt-get install -y gcc-mingw-w64-x86-64-win32 gcc-mingw-w64-i686-win32 >/dev/null
+      - name: build
+        run: make -C wine
+
+  app:
+    name: Phone app (TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: mac/go.mod
+          cache-dependency-path: mac/go.sum
+      - run: npm ci
+      - name: typecheck
+        run: npx tsc --noEmit
+      - name: test (the bridge client runs against the real bridge)
+        run: node --test 'tests/*.test.ts'

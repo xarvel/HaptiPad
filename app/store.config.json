@@ -1,0 +1,72 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 Arthur Valiullin",
+    "categories": ["UTILITIES", "ENTERTAINMENT"],
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "gunsOrOtherWeapons": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "lootBox": false,
+      "advertising": false,
+      "ageAssurance": false,
+      "healthOrWellnessTopics": false,
+      "messagingAndChat": false,
+      "parentalControls": false,
+      "userGeneratedContent": false,
+      "kidsAgeBand": null,
+      "ageRatingOverride": "NONE",
+      "koreaAgeRatingOverride": "NONE"
+    },
+    "info": {
+      "en-US": {
+        "title": "HaptiPad",
+        "subtitle": "Phone gamepad for Mac games",
+        "promoText": "Play Mac games and Windows games in CrossOver with your phone as a controller: a haptic click under every button, rumble from the game, gyro aim and up to four players.",
+        "description": "HaptiPad turns your iPhone into a game controller for your Mac.\n\nOpen HaptiPad on the Mac and on the phone, enter the PIN once, and your games see a regular controller: Mac games that support controllers and Windows games in CrossOver. No Bluetooth pairing, no drivers, no setup for each game.\n\nFEELS LIKE A CONTROLLER\n• The full layout: two sticks with L3/R3, D-pad, four face buttons, L1/R1, L2/R2, touchpad, Create, Options and Home\n• Face buttons as shapes or as A B X Y letters, matching what the game shows\n• A crisp haptic click under every button\n• Rumble from the game, played on your phone\n• Floating sticks that appear right where your thumbs land\n• Analog L2/R2: slide down for half throttle\n• Gyro aim: turn the phone to aim, always or while you hold L2\n• Player lights and a light bar in the player's color\n\nPLAY TOGETHER\nUp to four phones on one Mac, each one a separate player.\n\nTYPE ON THE MAC\nKeyboard mode sends text and shortcuts to the Mac: chats, player names, launchers.\n\nHOW IT WORKS\nHaptiPad comes in two parts: this app and the free HaptiPad app for Mac. The Mac app sits in the menu bar and passes the buttons to the game over your Wi-Fi: Mac games see a controller connected to the Mac, and for Windows games it adds itself to your CrossOver bottles, new ones included.\n\nGet HaptiPad for Mac: https://xarvel.github.io/apps/haptipad/support\n\nREQUIREMENTS\n• A Mac with macOS 12 or later\n• A game that supports controllers: a Mac game, or a Windows game in CrossOver (most PC games support controllers)\n• The phone and the Mac on the same Wi-Fi\n\nPRIVATE BY DESIGN\nNo account, no ads, no analytics. HaptiPad talks only to your own Mac on your local network, paired with a PIN and encrypted.\n\nHaptiPad is an independent app and is not affiliated with Sony, Microsoft or CodeWeavers. CrossOver is a trademark of CodeWeavers, Inc.",
+        "keywords": ["gamepad", "controller", "joystick", "mac", "macbook", "windows games", "pc games", "haptic", "rumble", "gyro", "couch co-op", "wine"],
+        "supportUrl": "https://xarvel.github.io/apps/haptipad/support",
+        "privacyPolicyUrl": "https://xarvel.github.io/apps/haptipad/privacy-policy",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "store/apple/screenshot/en-US/APP_IPHONE_67/01.png",
+            "store/apple/screenshot/en-US/APP_IPHONE_67/02.png",
+            "store/apple/screenshot/en-US/APP_IPHONE_67/03.png",
+            "store/apple/screenshot/en-US/APP_IPHONE_67/04.png",
+            "store/apple/screenshot/en-US/APP_IPHONE_67/05.png"
+          ]
+        }
+      },
+      "ru": {
+        "title": "HaptiPad",
+        "subtitle": "Телефон — геймпад для Mac",
+        "promoText": "Играйте в игры для Mac и Windows-игры в CrossOver с телефоном вместо геймпада: отклик под каждой кнопкой, вибрация из игры, гироприцел и до четырёх игроков.",
+        "description": "HaptiPad превращает iPhone в геймпад для Mac.\n\nОткройте HaptiPad на Mac и на телефоне, один раз введите PIN, и игры увидят обычный геймпад: и игры для Mac с поддержкой геймпада, и Windows-игры в CrossOver. Без Bluetooth, драйверов и настройки под каждую игру.\n\nКАК НАСТОЯЩИЙ ГЕЙМПАД\n• Полная раскладка: два стика с L3/R3, крестовина, четыре кнопки действий, L1/R1, L2/R2, тачпад, Create, Options и «Домой»\n• Кнопки действий — фигуры или буквы A B X Y, как в игре\n• Чёткий тактильный отклик под каждой кнопкой\n• Вибрация из игры прямо в телефоне\n• Плавающие стики появляются там, куда лёг палец\n• Аналоговые L2/R2: потяните вниз, чтобы нажать наполовину\n• Гироприцел: цельтесь поворотом телефона, всегда или пока зажат L2\n• Светодиоды игрока и световая полоса в его цвете\n\nИГРАЙТЕ ВМЕСТЕ\nДо четырёх телефонов на одном Mac, каждый — отдельный игрок.\n\nПЕЧАТЬ НА MAC\nРежим клавиатуры отправляет на Mac текст и сочетания клавиш: чаты, имена, лаунчеры.\n\nКАК ЭТО РАБОТАЕТ\nHaptiPad состоит из двух частей: этого приложения и бесплатного HaptiPad для Mac. Приложение для Mac живёт в строке меню и передаёт кнопки в игру по Wi-Fi: игры для Mac видят геймпад, подключённый к Mac, а для Windows-игр оно само добавляется в бутылки CrossOver, в том числе в новые.\n\nHaptiPad для Mac: https://xarvel.github.io/apps/haptipad/support\n\nЧТО НУЖНО\n• Mac с macOS 12 или новее\n• Игра с поддержкой геймпада: для Mac или Windows-игра в CrossOver (геймпад поддерживает большинство игр для ПК)\n• Телефон и Mac в одной Wi-Fi\n\nНИЧЕГО ЛИШНЕГО\nБез аккаунта, рекламы и аналитики. HaptiPad общается только с вашим Mac в локальной сети, по PIN и с шифрованием.\n\nHaptiPad — независимое приложение, не связанное с Sony, Microsoft или CodeWeavers. CrossOver — товарный знак CodeWeavers, Inc.",
+        "keywords": ["геймпад", "джойстик", "контроллер", "mac", "макбук", "игры", "windows", "вибрация", "гироскоп", "кооператив", "gamepad"],
+        "supportUrl": "https://xarvel.github.io/apps/haptipad/support",
+        "privacyPolicyUrl": "https://xarvel.github.io/apps/haptipad/privacy-policy",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "store/apple/screenshot/ru/APP_IPHONE_67/01.png",
+            "store/apple/screenshot/ru/APP_IPHONE_67/02.png",
+            "store/apple/screenshot/ru/APP_IPHONE_67/03.png",
+            "store/apple/screenshot/ru/APP_IPHONE_67/04.png",
+            "store/apple/screenshot/ru/APP_IPHONE_67/05.png"
+          ]
+        }
+      }
+    }
+  }
+}

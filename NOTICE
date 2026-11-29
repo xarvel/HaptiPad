@@ -1,0 +1,11 @@
+HaptiPad
+Copyright 2026 Arthur Valiullin (https://github.com/xarvel)
+
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+HaptiPad for Mac contains code of others under their own licenses: the Go
+standard library and runtime, filippo.io/edwards25519, golang.org/x/crypto and
+golang.org/x/sys (BSD-3-Clause), and github.com/ebitengine/purego (Apache-2.0).
+Their texts are in mac/package/THIRD_PARTY_LICENSES.txt, which is also inside
+HaptiPad.app (Contents/Resources). The phone app is built on React Native, Expo
+and other packages under their own licenses; see THIRD_PARTY_NOTICES.md.

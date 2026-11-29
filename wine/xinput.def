@@ -1,0 +1,17 @@
+; One DLL serves every XInput version: the union of the exports of
+; xinput1_1, 1_2, 1_3, 1_4 and 9_1_0, with the ordinals games import.
+EXPORTS
+    XInputGetState                  @2
+    XInputSetState                  @3
+    XInputGetCapabilities           @4
+    XInputEnable                    @5
+    XInputGetDSoundAudioDeviceGuids @6
+    XInputGetBatteryInformation     @7
+    XInputGetKeystroke              @8
+    XInputGetAudioDeviceIds         @10
+    XInputGetStateEx                @100 NONAME
+    XInputWaitForGuideButton        @101 NONAME
+    XInputCancelGuideButtonWait     @102 NONAME
+    XInputPowerOffController        @103 NONAME
+    XInputGetBaseBusInformation     @104 NONAME
+    XInputGetCapabilitiesEx         @108 NONAME

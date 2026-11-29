@@ -1,0 +1,10 @@
+{
+  "platforms": ["android", "apple"],
+  "android": {
+    "modules": ["me.xarvel.haptipad.nativemodule.HaptipadNativeModule"]
+  },
+  "apple": {
+    "modules": ["HaptipadNativeModule"],
+    "podspecPath": ["ios/HaptipadNative.podspec"]
+  }
+}
