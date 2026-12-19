@@ -15,7 +15,9 @@ import { GyroAim } from "./src/gyro";
 import { t } from "./src/i18n";
 import { InputEngine, axis } from "./src/input";
 import type { Frame } from "./src/input";
-import { computeLayout } from "./src/layout";
+import { computeLayout, inRect } from "./src/layout";
+import { keySpots, withKey } from "./src/clipKeys";
+import type { KeyControl } from "./src/clipKeys";
 import type { Random } from "./src/crypto";
 import { HapticPlayer, NativeDiscovery, NativeTransport, nativeAvailable, randomWorks, systemRandom } from "./src/native";
 import { SecurePairings, loadClientId } from "./src/pairings";
@@ -28,6 +30,7 @@ import { KeyboardPanel } from "./src/ui/KeyboardPanel";
 import { lookFor, toVis } from "./src/ui/visual";
 import { buttonsByte, faceStyle } from "./src/buttons";
 import { SettingsSheet } from "./src/ui/SettingsSheet";
+import { ClipKeyOverlay, learnCard } from "./src/ui/ClipKeyOverlay";
 
 export default function App() {
   return (
@@ -112,6 +115,10 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
   const [services, setServices] = useState<FoundService[]>([]);
   const [menu, setMenu] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
+  // a clip-on key being learned: the next touch on the controller is where that key lands
+  const [learning, setLearning] = useState<KeyControl | null>(null);
+  const learningRef = useRef<KeyControl | null>(null);
+  const spots = useMemo(() => keySpots(settings.clipKeys, width, height, layout.u), [settings.clipKeys, width, height, layout.u]);
 
   const engineRef = useRef<InputEngine | null>(null);
   if (!engineRef.current) engineRef.current = new InputEngine(layout, { analogTriggers: initial.analogTriggers, stickPress: initial.stickPress });
@@ -179,8 +186,8 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
   }, [engine, layout, paint]);
 
   useEffect(() => {
-    engine.setOptions({ analogTriggers: settings.analogTriggers, stickPress: settings.stickPress });
-  }, [engine, settings.analogTriggers, settings.stickPress]);
+    engine.setOptions({ analogTriggers: settings.analogTriggers, stickPress: settings.stickPress, keys: spots });
+  }, [engine, settings.analogTriggers, settings.stickPress, spots]);
 
   // gyro on/off
   useEffect(() => {
@@ -213,6 +220,8 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
       }),
       client.onServices(setServices),
       client.onNeedsPin(() => {
+        learningRef.current = null;
+        setLearning(null);
         engine.cancelAll(); // nothing stays pressed in the game while the sheet is up
         sendPad();
         setKeyboard(false);
@@ -238,6 +247,8 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
       if (identity) client.start();
     };
     const pause = () => {
+      learningRef.current = null;
+      setLearning(null);
       engine.cancelAll();
       sendPad();
       haptics.stop();
@@ -253,9 +264,41 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
     };
   }, [client, engine, haptics, identity, paint, sendPad]);
 
+  const change = useCallback(
+    (patch: Partial<Settings>) => {
+      const next = { ...settingsRef.current, ...patch };
+      settingsRef.current = next;
+      setSettings(next);
+      void saveSettings(next);
+      if (patch.playerName !== undefined) client.setPlayerName(patch.playerName || defaultName());
+      if (patch.buttons !== undefined) client.setButtons(buttonsByte(patch.buttons));
+    },
+    [client],
+  );
+
+  const learn = useCallback((id: KeyControl | null) => {
+    learningRef.current = id;
+    setLearning(id);
+  }, []);
+
   const apply = useCallback(
     (phase: NativeTouches["phase"], touches: Iterable<{ id: number; x: number; y: number; size: number }>) => {
       const now = Date.now();
+      const learningKey = learningRef.current;
+      if (learningKey) {
+        // nothing reaches the game while a key is learned: the first touch outside the card is the key
+        if (phase !== "start") return;
+        const L = layoutRef.current;
+        for (const touch of touches) {
+          if (inRect(learnCard(L), touch.x, touch.y, 12)) continue;
+          change({ clipKeys: withKey(settingsRef.current.clipKeys, learningKey, touch.x, touch.y, L.width, L.height) });
+          learn(null);
+          haptics.event("success");
+          setMenu(true);
+          break;
+        }
+        return;
+      }
       let frame: Frame | null = null;
       for (const touch of touches) {
         frame =
@@ -277,7 +320,7 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
         paint();
       }
     },
-    [engine, haptics, paint, sendPad],
+    [change, engine, haptics, learn, paint, sendPad],
   );
 
   // the native touch surface: touches with their size, so a harder press can click a stick
@@ -294,18 +337,6 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
         Array.from(e.nativeEvent.changedTouches, (touch) => ({ id: Number(touch.identifier), x: touch.pageX, y: touch.pageY, size: 0 })),
       ),
     [apply],
-  );
-
-  const change = useCallback(
-    (patch: Partial<Settings>) => {
-      const next = { ...settingsRef.current, ...patch };
-      settingsRef.current = next;
-      setSettings(next);
-      void saveSettings(next);
-      if (patch.playerName !== undefined) client.setPlayerName(patch.playerName || defaultName());
-      if (patch.buttons !== undefined) client.setButtons(buttonsByte(patch.buttons));
-    },
-    [client],
   );
 
   const testHaptics = useCallback(() => {
@@ -330,6 +361,18 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
   }, []);
 
   const accent = lookFor(status, 0).color;
+  const face = faceStyle(settings.buttons, status.kind === "connected", status.kind === "connected" && status.shapes);
+
+  const learnKey = useCallback(
+    (id: KeyControl) => {
+      setMenu(false);
+      engine.cancelAll(); // nothing stays pressed in the game while the key is learned
+      sendPad();
+      paint();
+      learn(id);
+    },
+    [engine, learn, paint, sendPad],
+  );
 
   const openKeyboard = useCallback(() => {
     setMenu(false);
@@ -352,7 +395,18 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
         vis={vis}
         pulse={pulse}
         status={statusLine(status, identity)}
-        face={faceStyle(settings.buttons, status.kind === "connected", status.kind === "connected" && status.shapes)}
+        face={face}
+      />
+      <ClipKeyOverlay
+        layout={layout}
+        spots={spots}
+        face={face}
+        accent={accent}
+        learning={learning}
+        onCancel={() => {
+          learn(null);
+          setMenu(true);
+        }}
       />
       <SettingsSheet
         visible={menu}
@@ -370,6 +424,8 @@ function Pad({ initial, identity }: { initial: Settings; identity: Identity }) {
         }}
         onTestHaptics={testHaptics}
         onKeyboard={openKeyboard}
+        face={face}
+        onLearnKey={learnKey}
         pressStats={menu ? engine.pressStats : null}
       />
       <KeyboardPanel

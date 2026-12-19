@@ -78,6 +78,11 @@ const ru = {
   buttonsLetters: "A B X Y",
   buttonsHint: "«Как в игре» — телефон рисует те же кнопки, что игра на экране. Mac показывает играм контроллер с буквами, а с фигурами — где может.",
   shapesNotShown: "Игры пока видят кнопки с буквами: этот Mac не может показать им контроллер с фигурами.",
+  clipKeys: "Накладные кнопки и курки",
+  clipKeysHint: "Для курков и кнопок, которые надеваются на телефон и сами касаются экрана. Выбери здесь кнопку геймпада и нажми накладную: телефон запомнит, куда она попадает. Ещё раз нажми выделенную кнопку здесь, и накладная забыта.",
+  clipLearn: (label: string) => `Нажми накладную кнопку для ${label}`,
+  clipLearnHint: "Надень её на телефон там, где удобно, и нажми один раз. Сдвинешь её позже, выбери кнопку заново.",
+  cancel: "Отмена",
 };
 
 const en: typeof ru = {
@@ -158,6 +163,11 @@ const en: typeof ru = {
   buttonsLetters: "A B X Y",
   buttonsHint: "Like the game: the phone draws the buttons the game shows. The Mac shows games a controller with letters, and one with shapes where it can.",
   shapesNotShown: "Games still see buttons with letters: this Mac cannot show them a controller with shapes.",
+  clipKeys: "Clip-on triggers and buttons",
+  clipKeysHint: "For triggers and buttons that clip onto the phone and touch the screen for you. Choose a controller button here, then press the clip-on one: the phone remembers where it lands. Tap a highlighted button here again to forget its key.",
+  clipLearn: (label) => `Press the clip-on key for ${label}`,
+  clipLearnHint: "Clip it onto the phone where it is comfortable and press it once. If you move it later, choose the button here again.",
+  cancel: "Cancel",
 };
 
 function locale(): string {

@@ -183,6 +183,11 @@ new word, and pasting works.
   across the face buttons.
 - L2/R2: a touch is a full pull with a "break" click. Settings has analog triggers: slide your
   thumb down, with clicks of growing resistance.
+- Clip-on triggers and buttons (the kind that clips onto the phone's edge and touches the screen
+  with a conductive pad): Settings → Clip-on triggers and buttons, choose a controller button and
+  press the clip-on key once. The phone remembers where the key lands, and a touch there is that
+  button from then on, whatever is drawn underneath; a ring marks the spot. A key on L2/R2 is a
+  full pull. Move the clip later and you choose the button again.
 - The touchpad clicks as View, with a fine texture under a moving finger.
 - Rumble: the left motor is a heavy low rumble, the right one a sharp buzz; Core Haptics
   intensity and sharpness on iPhone, amplitude on Android.

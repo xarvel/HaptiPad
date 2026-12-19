@@ -3,6 +3,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ButtonsPref } from "./buttons";
 import type { StickPress } from "./input";
+import type { ClipKeys } from "./clipKeys";
 
 export type { ButtonsPref } from "./buttons";
 export type { StickPress } from "./input";
@@ -24,6 +25,8 @@ export type Settings = {
   buttons: ButtonsPref;
   /** How much harder a thumb presses a stick to click it (L3/R3). */
   stickPress: StickPress;
+  /** Clip-on triggers and buttons: where each learned key touches the screen. */
+  clipKeys: ClipKeys;
 };
 
 const KEY = "haptipad.settings.v1";
@@ -41,6 +44,7 @@ export function defaults(): Settings {
     preferredServer: null,
     buttons: "auto",
     stickPress: "medium",
+    clipKeys: {},
   };
 }
 

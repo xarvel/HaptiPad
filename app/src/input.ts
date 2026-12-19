@@ -5,6 +5,8 @@ import { Btn, NEUTRAL } from "./protocol.ts";
 import type { PadState } from "./protocol.ts";
 import { dist, inEllipse, inRect } from "./layout.ts";
 import type { Layout } from "./layout.ts";
+import { keyAt } from "./clipKeys.ts";
+import type { KeyControl, KeySpot } from "./clipKeys.ts";
 
 export type ControlId =
   | "cross" | "circle" | "square" | "triangle"
@@ -41,6 +43,8 @@ export type InputOptions = {
   /** How much harder the thumb presses a stick to click it (L3/R3). Off (the default): only a tap
    *  and then touching again and holding clicks it. */
   stickPress?: StickPress;
+  /** Learned clip-on keys: a touch on a key's spot is that key's control, whatever is drawn there. */
+  keys?: KeySpot[];
 };
 
 /** How much harder the thumb presses a stick to click it (L3/R3). */
@@ -144,6 +148,7 @@ type Binding =
   | { type: "face"; button: ControlId | null }
   | { type: "trigger"; which: "l2" | "r2"; y0: number; level: number; step: number }
   | { type: "spot"; id: ControlId }
+  | { type: "key"; id: KeyControl }  // a clip-on key: down while its pad touches the glass
   | { type: "touchpad"; travel: number; lx: number; ly: number };
 
 type Tracked = { binding: Binding; x: number; y: number; t0: number; sx: number; sy: number; moved: number };
@@ -167,6 +172,23 @@ const DPAD_DIRS = [
   Btn.dpadLeft,
   Btn.dpadLeft | Btn.dpadUp,
 ];
+// what a clip-on key presses; L2 and R2 are not here: a key pulls its trigger all the way
+const KEY_BITS: Record<Exclude<KeyControl, "l2" | "r2">, number> = {
+  l1: Btn.leftShoulder,
+  r1: Btn.rightShoulder,
+  l3: Btn.leftThumb,
+  r3: Btn.rightThumb,
+  cross: Btn.a,
+  circle: Btn.b,
+  square: Btn.x,
+  triangle: Btn.y,
+  up: Btn.dpadUp,
+  down: Btn.dpadDown,
+  left: Btn.dpadLeft,
+  right: Btn.dpadRight,
+  create: Btn.back,
+  options: Btn.start,
+};
 const STICK_DEAD = 0.08;
 const TRIGGER_STEPS = 8;
 const DOUBLE_TAP_MS = 300;
@@ -318,6 +340,13 @@ export class InputEngine {
   // ---- binding ---------------------------------------------------------------------------
   private bind(x: number, y: number, t: number, haptics: Haptic[]): Binding | null {
     const L = this.layout;
+    // a learned clip-on key comes first: its pad lands wherever the clip sits, often on a control
+    const key = this.opts.keys && this.opts.keys.length > 0 ? keyAt(this.opts.keys, x, y) : null;
+    if (key) {
+      if (key.id === "l2" || key.id === "r2") haptics.push({ kind: "trigger", level: 1 });
+      else if (key.id === "up" || key.id === "down" || key.id === "left" || key.id === "right") haptics.push({ kind: "press" });
+      return { type: "key", id: key.id };
+    }
     const slop = 8 * L.u;
     if (inRect(L.l2, x, y, slop)) return this.triggerBinding("l2", y, haptics);
     if (inRect(L.r2, x, y, slop)) return this.triggerBinding("r2", y, haptics);
@@ -483,12 +512,28 @@ export class InputEngine {
             rt = Math.max(rt, value);
             visual.r2 = Math.max(visual.r2, b.level);
           }
-          pressed[b.which] = value > 0;
+          if (value > 0) pressed[b.which] = true;
           break;
         }
         case "spot": {
           pressed[b.id] = true;
           buttons |= SPOT_BITS[b.id] ?? 0;
+          break;
+        }
+        case "key": {
+          if (b.id === "l2") {
+            lt = 255;
+            visual.l2 = 1;
+            pressed.l2 = true;
+          } else if (b.id === "r2") {
+            rt = 255;
+            visual.r2 = 1;
+            pressed.r2 = true;
+          } else {
+            buttons |= KEY_BITS[b.id];
+            // the D-pad lights up from the buttons below
+            if (b.id !== "up" && b.id !== "down" && b.id !== "left" && b.id !== "right") pressed[b.id] = true;
+          }
           break;
         }
         case "touchpad": {

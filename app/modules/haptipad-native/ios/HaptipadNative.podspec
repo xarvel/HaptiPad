@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name           = 'HaptipadNative'
-  s.version        = '0.1.0'
+  s.version        = '0.2.0'
   s.summary        = 'HaptiPad: UDP to the bridge, Bonjour discovery, Core Haptics'
   s.license        = 'Apache-2.0'
   s.author         = 'HaptiPad'

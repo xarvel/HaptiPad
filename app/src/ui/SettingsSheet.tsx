@@ -5,7 +5,9 @@ import type { FoundService, Status } from "../bridgeClient";
 import { PIN_DIGITS } from "../protocol";
 import { t } from "../i18n";
 import { shapesNotShown } from "../buttons";
-import type { ButtonsPref } from "../buttons";
+import type { ButtonsPref, FaceStyle } from "../buttons";
+import { KEY_CONTROLS, keyLabel, withoutKey } from "../clipKeys";
+import type { KeyControl } from "../clipKeys";
 import type { GyroMode, HapticLevel, Settings, StickPress } from "../settings";
 import { PRESS_GROWTH } from "../input";
 import type { PressStats } from "../input";
@@ -32,6 +34,10 @@ type Props = {
   onSubmitPin(pin: string): void;
   onTestHaptics(): void;
   onKeyboard(): void;
+  /** The controller the phone draws, for the names of the controls. */
+  face: FaceStyle;
+  /** Closes the sheet and waits for a press of the clip-on key that will be this control. */
+  onLearnKey(id: KeyControl): void;
   /** What the last stick touch measured: how hard it got pressed. */
   pressStats: PressStats | null;
 };
@@ -179,6 +185,23 @@ export function SettingsSheet(p: Props) {
                 onChange={(v) => p.onChange({ stickPress: v })}
               />
               <Text style={styles.hint}>{pressHint(p.pressStats, p.settings.stickPress)}</Text>
+
+              <Text style={styles.section}>{t.clipKeys}</Text>
+              <View style={styles.chips}>
+                {KEY_CONTROLS.map((id) => {
+                  const on = p.settings.clipKeys?.[id] !== undefined;
+                  return (
+                    <Pressable
+                      key={id}
+                      onPress={() => (on ? p.onChange({ clipKeys: withoutKey(p.settings.clipKeys, id) }) : p.onLearnKey(id))}
+                      style={[styles.chip, on && { backgroundColor: p.accent, borderColor: p.accent }]}
+                    >
+                      <Text style={[styles.chipText, on && styles.segmentTextOn]}>{keyLabel(id, p.face)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text style={styles.hint}>{t.clipKeysHint}</Text>
 
               <Text style={styles.section}>{t.haptics}</Text>
               <Segmented<HapticLevel>
@@ -332,6 +355,18 @@ const styles = StyleSheet.create({
   segment: { flex: 1, paddingVertical: 9, borderRadius: 11, alignItems: "center" },
   segmentText: { color: "#8a93ad", fontWeight: "600", fontSize: 14 },
   segmentTextOn: { color: "#fff" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  chip: {
+    minWidth: 44,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: "#262c3d",
+    backgroundColor: "#0c0e15",
+    alignItems: "center",
+  },
+  chipText: { color: "#8a93ad", fontWeight: "600", fontSize: 14 },
   row: { flexDirection: "row", alignItems: "center", marginTop: 12, gap: 10 },
   rowLabel: { flex: 1, color: "#d5dae6", fontSize: 15 },
   switch: { width: 48, height: 28, borderRadius: 14, backgroundColor: "#2a3042", padding: 3 },
